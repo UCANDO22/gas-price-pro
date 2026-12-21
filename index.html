@@ -30,7 +30,7 @@ main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 .sign{border-radius:20px;background:#121417;color:#fff;padding:16px 18px 16px;transition:background .25s}
 .sign.up{background:#c42619}.sign.down{background:#0d7049}
 .sign .when{font-size:14px;font-weight:600;color:rgba(255,255,255,.78);display:flex;justify-content:space-between;gap:8px}
-.head{font:700 clamp(76px,24vw,112px)/.9 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:8px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.head{font:700 clamp(76px,24vw,112px)/.9 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:8px 0 14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .head.word{font-size:clamp(60px,18vw,84px)}
 .advice{font-size:15px;font-weight:600;margin:0 0 14px}
 .stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.22);padding-top:10px;gap:10px}
@@ -81,7 +81,7 @@ footer a{color:inherit}
   <div class="sign" id="sign" aria-live="polite">
     <div class="when"><span id="dateLbl">Tomorrow</span><span>12:01 a.m.</span></div>
     <div class="head" id="head">…</div>
-    <p class="advice" id="flagTx">Loading the latest forecast</p>
+    <p class="advice" id="flagTx" hidden></p>
     <div class="stats">
       <div>Tomorrow<b><span id="pTmr">–</span><small>¢/L</small></b></div>
       <div>Today<b><span id="pToday">–</span><small>¢/L</small></b></div>
@@ -179,14 +179,14 @@ function sign(){
   const head=$("head"),sg=$("sign");
   if(!S.hasTmr){
     $("pTmr").textContent="–";sg.className="sign";head.className="head word";head.textContent="Not posted yet";
-    $("flagTx").textContent="Tomorrow's forecast usually posts during the day. Check back later.";
+    $("flagTx").hidden=false;$("flagTx").textContent="Tomorrow's forecast usually posts during the day.";
   }else{
     const k=kind(S.delta);
     $("pTmr").textContent=S.tmr.toFixed(1);
     sg.className="sign "+k;
     head.className="head"+(S.delta===0?" word":"");
     head.textContent=S.delta===0?"No change":(S.delta>0?"+":"−")+Math.abs(S.delta)+"¢";
-    $("flagTx").textContent=k==="up"?"Fill up today, prices are going up.":k==="down"?"Wait if you can, prices are going down.":S.delta===0?"Steady. No need to rush.":"A small move. Not worth planning around.";
+    $("flagTx").textContent="";$("flagTx").hidden=true;
   }
   fill();
 }
