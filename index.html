@@ -27,18 +27,16 @@ main{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 .hdr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 2px 12px}
 .hdr h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
 .hdr span{font-size:13px;color:var(--mute);text-align:right}
-.sign{border-radius:20px;background:#121417;color:#fff;padding:16px 18px 18px}
-.sign .lbl{font-size:13px;color:#b8c0c9}
-.sign .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.price{font:700 clamp(64px,19vw,88px)/.95 "Barlow Condensed",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.price small{font-size:.4em;color:#b8c0c9;margin-left:4px}
-.tmr{text-align:right}
-.tmr .p{font:600 36px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
-.flag{margin-top:14px;border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px;display:flex;gap:10px;align-items:center}
-.flag .ar{font:700 26px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
-.flag.up{background:#d1281b;color:#fff}
-.flag.down{background:#0f7a52;color:#fff}
-.flag.flat,.flag.wait{background:#2b3138;color:#dfe5ec}
+.sign{border-radius:20px;background:#121417;color:#fff;padding:16px 18px 16px;transition:background .25s}
+.sign.up{background:#c42619}.sign.down{background:#0d7049}
+.sign .when{font-size:14px;font-weight:600;color:rgba(255,255,255,.78);display:flex;justify-content:space-between;gap:8px}
+.head{font:700 clamp(76px,24vw,112px)/.9 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:8px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.head.word{font-size:clamp(60px,18vw,84px)}
+.advice{font-size:15px;font-weight:600;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.22);padding-top:10px;gap:10px}
+.stats div{font-size:13px;color:rgba(255,255,255,.75)}
+.stats b{display:block;font:600 24px/1.1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}
+.stats b small{font:500 13px Inter,sans-serif;color:rgba(255,255,255,.75);margin-left:3px}
 .meta{font-size:13px;color:var(--mute);margin:8px 2px 0}
 .meta a{color:inherit}
 .warn{background:#fff4d6;color:#5a4300;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
@@ -80,12 +78,14 @@ footer a{color:inherit}
 <main>
   <div class="hdr"><h1>Gas Price Pro</h1><span>Toronto &amp; GTA<br>regular gas</span></div>
 
-  <div class="sign" aria-live="polite">
-    <div class="row">
-      <div><div class="lbl" id="todayLbl">Today</div><div class="price"><span id="pToday">…</span><small>¢/L</small></div></div>
-      <div class="tmr"><div class="lbl" id="tmrLbl">Tomorrow</div><div class="p" id="pTmr">…</div></div>
+  <div class="sign" id="sign" aria-live="polite">
+    <div class="when"><span id="dateLbl">Tomorrow</span><span>12:01 a.m.</span></div>
+    <div class="head" id="head">…</div>
+    <p class="advice" id="flagTx">Loading the latest forecast</p>
+    <div class="stats">
+      <div>Tomorrow<b><span id="pTmr">–</span><small>¢/L</small></b></div>
+      <div>Today<b><span id="pToday">–</span><small>¢/L</small></b></div>
     </div>
-    <div class="flag wait" id="flag"><span class="ar" id="flagAr">…</span><span id="flagTx">Loading the latest forecast</span></div>
   </div>
   <p class="meta" id="meta"></p>
   <div class="warn" id="warn" hidden></div>
@@ -160,11 +160,11 @@ function setup({p,h}){
   const warn=$("warn");
   if(f.date>todayStr){
     S={today:+(f.price-f.change).toFixed(1),tmr:f.price,delta:f.change,hasTmr:true};
-    $("tmrLbl").textContent=f.date===iso(new Date(toD(todayStr).getTime()+DAY))?"Tomorrow":nice(f.date);
+    $("dateLbl").textContent=(f.date===iso(new Date(toD(todayStr).getTime()+DAY))?"Tomorrow, ":"")+toD(f.date).toLocaleDateString("en-CA",{weekday:"short",month:"short",day:"numeric"});
   }else{
     const last=series.filter(x=>x.d<=todayStr).pop();
     S={today:f.date===todayStr?f.price:(last?last.p:f.price),tmr:null,delta:0,hasTmr:false};
-    $("tmrLbl").textContent="Tomorrow";
+    $("dateLbl").textContent="Tomorrow";
     if(f.date<todayStr){warn.hidden=false;warn.textContent="The latest forecast is from "+nice(f.date)+". CityNews may not have posted a new one yet, so these numbers could be out of date.";}
   }
   const upd=p.updated?new Date(p.updated):null;
@@ -176,16 +176,17 @@ function setup({p,h}){
 
 function sign(){
   $("pToday").textContent=S.today.toFixed(1);
-  const flag=$("flag");
+  const head=$("head"),sg=$("sign");
   if(!S.hasTmr){
-    $("pTmr").textContent="—";flag.className="flag wait";$("flagAr").textContent="?";
+    $("pTmr").textContent="–";sg.className="sign";head.className="head word";head.textContent="Not posted yet";
     $("flagTx").textContent="Tomorrow's forecast usually posts during the day. Check back later.";
   }else{
     const k=kind(S.delta);
     $("pTmr").textContent=S.tmr.toFixed(1);
-    flag.className="flag "+k;
-    $("flagAr").textContent=(S.delta>0?"▲ ":S.delta<0?"▼ ":"")+Math.abs(S.delta)+"¢";
-    $("flagTx").textContent=k==="up"?"Fill up today. Prices rise at 12:01 a.m.":k==="down"?"Wait if you can. Prices drop at 12:01 a.m.":S.delta===0?"Steady. No change expected at 12:01 a.m.":"Steady. A move of 3¢ or less isn't worth planning around.";
+    sg.className="sign "+k;
+    head.className="head"+(S.delta===0?" word":"");
+    head.textContent=S.delta===0?"No change":(S.delta>0?"+":"−")+Math.abs(S.delta)+"¢";
+    $("flagTx").textContent=k==="up"?"Fill up today, prices are going up.":k==="down"?"Wait if you can, prices are going down.":S.delta===0?"Steady. No need to rush.":"A small move. Not worth planning around.";
   }
   fill();
 }
@@ -274,7 +275,7 @@ const ro=new ResizeObserver(draw);ro.observe(box);
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
 if(ios&&!standalone&&!store.get("a2hs")){$("a2hs").hidden=false;$("a2hsX").onclick=()=>{$("a2hs").hidden=true;store.set("a2hs","1")};}
 
-function refresh(){load().then(setup).catch(e=>{const w=$("warn");w.hidden=false;w.textContent="Couldn't load prices right now. Check your connection and try again.";$("flagTx").textContent="No data";console.error(e)});}
+function refresh(){load().then(setup).catch(e=>{const w=$("warn");w.hidden=false;w.textContent="Couldn't load prices right now. Check your connection and try again.";$("head").textContent="No data";console.error(e)});}
 refresh();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
 }
