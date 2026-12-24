@@ -1,13 +1,18 @@
 {
  "source": "https://toronto.citynews.ca/toronto-gta-gas-prices/",
  "forecast": {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "price": 147.9,
-  "change": -1,
-  "status": "1 cent(s)",
-  "text": "En-Pro tells CityNews that prices are expected to fall 1 cent(s) at 12:01am on December 24, 2026 to an average of 147.9 cent(s)/litre at local stations."
+  "change": 0,
+  "status": "No Change",
+  "text": "En-Pro tells CityNews that prices are expected to remain unchanged at 12:01am on December 25, 2026 holding at an average of 147.9 cent(s)/litre at local stations."
  },
  "daily": [
+  {
+   "date": "2026-12-24",
+   "change": -1,
+   "price": 147.9
+  },
   {
    "date": "2026-12-23",
    "change": 0,
@@ -536,5 +541,5 @@
    "low": 109.9
   }
  ],
- "updated": "2026-12-23T15:02:03.551Z"
+ "updated": "2026-12-24T14:59:01.427Z"
 }
